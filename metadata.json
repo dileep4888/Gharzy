@@ -1,0 +1,8 @@
+{
+  "name": "Gharzy",
+  "description": "Smart finds for your ghar. Affordable home and personal-care essentials across India with UPI, cards, and Cash on Delivery.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

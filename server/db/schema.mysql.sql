@@ -1,0 +1,135 @@
+-- Gharzy Production MySQL Schema (MySQL 8.0+)
+-- Run via `npm run db:migrate` or import directly on PlanetScale / Railway / Aiven.
+
+CREATE TABLE IF NOT EXISTS products (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  slug VARCHAR(120) NOT NULL UNIQUE,
+  name VARCHAR(180) NOT NULL,
+  category VARCHAR(80) NOT NULL DEFAULT 'Home & Personal Care',
+  short_description VARCHAR(300) NOT NULL,
+  long_description TEXT NOT NULL,
+  features_json TEXT NOT NULL,
+  price INT NOT NULL,
+  mrp INT NOT NULL,
+  stock INT NOT NULL DEFAULT 0,
+  rating DECIMAL(3, 2) NOT NULL DEFAULT 4.80,
+  tags_json TEXT NOT NULL,
+  country_of_origin VARCHAR(120) NOT NULL DEFAULT 'India',
+  manufacturer VARCHAR(200) NOT NULL DEFAULT 'Gharzy Curated Essentials Pvt. Ltd.',
+  is_active TINYINT(1) NOT NULL DEFAULT 1,
+  sort_order INT NOT NULL DEFAULT 0,
+  layout_json TEXT NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS product_images (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  product_id INT NOT NULL,
+  url VARCHAR(500) NOT NULL,
+  alt_text VARCHAR(240) NOT NULL,
+  sort_order INT NOT NULL DEFAULT 0,
+  FOREIGN KEY (product_id) REFERENCES products(id) ON DELETE CASCADE
+);
+
+CREATE TABLE IF NOT EXISTS customers (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  name VARCHAR(150) NOT NULL,
+  phone VARCHAR(20) NOT NULL UNIQUE,
+  email VARCHAR(180) NOT NULL,
+  last_address TEXT,
+  last_pincode VARCHAR(10),
+  last_city VARCHAR(100),
+  last_state VARCHAR(100),
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS orders (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  order_code VARCHAR(32) NOT NULL UNIQUE,
+  customer_id INT NULL,
+  customer_name VARCHAR(150) NOT NULL,
+  phone VARCHAR(20) NOT NULL,
+  email VARCHAR(180) NOT NULL,
+  address_line TEXT NOT NULL,
+  landmark VARCHAR(200) DEFAULT '',
+  city VARCHAR(100) NOT NULL,
+  state VARCHAR(100) NOT NULL,
+  pincode VARCHAR(10) NOT NULL,
+  payment_method VARCHAR(20) NOT NULL,
+  payment_status VARCHAR(20) NOT NULL DEFAULT 'pending',
+  order_status VARCHAR(24) NOT NULL DEFAULT 'pending',
+  subtotal INT NOT NULL,
+  discount_amount INT NOT NULL DEFAULT 0,
+  coupon_code VARCHAR(40) DEFAULT NULL,
+  shipping_fee INT NOT NULL DEFAULT 0,
+  cod_fee INT NOT NULL DEFAULT 0,
+  total_amount INT NOT NULL,
+  razorpay_order_id VARCHAR(100) DEFAULT NULL,
+  razorpay_payment_id VARCHAR(100) DEFAULT NULL,
+  razorpay_signature VARCHAR(200) DEFAULT NULL,
+  notes TEXT DEFAULT NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  FOREIGN KEY (customer_id) REFERENCES customers(id) ON DELETE SET NULL
+);
+
+CREATE TABLE IF NOT EXISTS order_items (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  order_id INT NOT NULL,
+  product_id INT NULL,
+  product_name VARCHAR(180) NOT NULL,
+  product_slug VARCHAR(120) NOT NULL,
+  unit_price INT NOT NULL,
+  quantity INT NOT NULL,
+  line_total INT NOT NULL,
+  FOREIGN KEY (order_id) REFERENCES orders(id) ON DELETE CASCADE,
+  FOREIGN KEY (product_id) REFERENCES products(id) ON DELETE SET NULL
+);
+
+CREATE TABLE IF NOT EXISTS reviews (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  product_id INT NOT NULL,
+  author_name VARCHAR(120) NOT NULL,
+  city VARCHAR(80) NOT NULL DEFAULT 'Bengaluru',
+  rating INT NOT NULL,
+  comment TEXT NOT NULL,
+  verified_purchase TINYINT(1) NOT NULL DEFAULT 1,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (product_id) REFERENCES products(id) ON DELETE CASCADE
+);
+
+CREATE TABLE IF NOT EXISTS admin_users (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  email VARCHAR(180) NOT NULL UNIQUE,
+  password_hash VARCHAR(255) NOT NULL,
+  role VARCHAR(40) NOT NULL DEFAULT 'admin',
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS coupons (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  code VARCHAR(40) NOT NULL UNIQUE,
+  description VARCHAR(240) NOT NULL,
+  discount_type VARCHAR(20) NOT NULL DEFAULT 'flat',
+  discount_value INT NOT NULL,
+  min_order_amount INT NOT NULL DEFAULT 0,
+  first_order_only TINYINT(1) NOT NULL DEFAULT 0,
+  is_active TINYINT(1) NOT NULL DEFAULT 1,
+  used_count INT NOT NULL DEFAULT 0,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS settings (
+  setting_key VARCHAR(80) PRIMARY KEY,
+  setting_value VARCHAR(255) NOT NULL,
+  updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS stored_media (
+  filename VARCHAR(255) PRIMARY KEY,
+  mime_type VARCHAR(64) NOT NULL,
+  data LONGBLOB NOT NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
